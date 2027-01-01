@@ -17,14 +17,21 @@ export default function SiteHeader({ activeSlug }: { activeSlug?: string }) {
   return (
     <header className="sticky top-0 z-40 border-b border-pink-100 bg-white shadow-sm">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-3">
-        {/* Gradient Brand Logo + Tagline */}
-        <Link href="/" className="flex shrink-0 flex-col leading-tight">
-          <span className="bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 bg-clip-text text-xl font-extrabold tracking-tight text-transparent md:text-2xl">
-            {SITE_INFO.brandName}
-          </span>
-          <span className="text-[10px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
-            {SITE_INFO.tagline}
-          </span>
+        {/* Brand Logo + Tagline */}
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 leading-tight">
+          <img
+            src="/uploads/logo/logo.jpg"
+            alt={SITE_INFO.brandName}
+            className="h-11 w-11 rounded-xl border border-pink-100 bg-white object-contain p-0.5 shadow-sm md:h-12 md:w-12"
+          />
+          <div className="flex flex-col">
+            <span className="bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 bg-clip-text text-lg font-extrabold tracking-tight text-transparent md:text-xl">
+              {SITE_INFO.brandName}
+            </span>
+            <span className="text-[9px] font-semibold tracking-[0.14em] text-slate-500 uppercase">
+              {SITE_INFO.tagline}
+            </span>
+          </div>
         </Link>
 
         {/* Search Bar */}

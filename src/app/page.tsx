@@ -74,30 +74,67 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#fdf8ff] text-slate-900">
       <SiteHeader />
 
-      {/* === FULL-WIDTH HERO BANNER WITH BLURRED AMBIENT BACKDROP === */}
+      {/* === FULL-WIDTH SPLIT HERO SECTION === */}
       <section className="relative overflow-hidden bg-gradient-to-br from-violet-100 via-pink-50 to-amber-50">
-        {/* Soft blurred ambient background fills left & right sides seamlessly */}
-        <img
-          src="/uploads/banners/hero_banner.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
-        />
+        <div className="mx-auto grid max-w-[1400px] items-center gap-8 px-5 py-8 md:grid-cols-12 md:py-12">
+          {/* Left: Headline, Subtext & CTAs */}
+          <div className="space-y-5 text-center md:col-span-6 md:text-left">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-pink-200 bg-white/80 px-3.5 py-1 text-xs font-bold text-violet-700 shadow-sm backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5 text-pink-500" />
+              Same-Day Setup in 2–3 Hrs • Delhi NCR
+            </span>
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+              Make Every Moment{" "}
+              <span className="bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 bg-clip-text text-transparent">
+                Magical
+              </span>
+            </h1>
+            <p className="mx-auto max-w-lg text-sm leading-relaxed text-slate-600 md:mx-0 md:text-base">
+              Premium balloon & surprise decorations for birthdays, anniversaries,
+              baby showers, proposals & weddings across Delhi, Noida, Gurgaon,
+              Ghaziabad & Faridabad.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 md:justify-start">
+              <Link
+                href="/all-decorations"
+                className="rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-6 py-3 text-sm font-bold text-white shadow-lg transition hover:opacity-95"
+              >
+                Explore 250+ Setups →
+              </Link>
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-violet-200 bg-white px-6 py-3 text-sm font-bold text-violet-700 shadow-sm transition hover:bg-violet-50"
+              >
+                Book on WhatsApp
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-5 pt-2 text-xs font-semibold text-slate-600 md:justify-start">
+              <span>⭐ 4.9/5 Google Rating</span>
+              <span>🎈 250+ Curated Setups</span>
+              <span>🏷️ Code: <strong className="text-pink-600">DREAM10</strong></span>
+            </div>
+          </div>
 
-        <Link href="/all-decorations" className="relative z-10 mx-auto block max-w-[1400px] px-4 py-4">
-          <img
-            src="/uploads/banners/hero_banner.png"
-            alt="YoursDreamDecoration Hero Banner"
-            className="mx-auto block h-auto max-h-[440px] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
-          />
-        </Link>
+          {/* Right: Full Showcase Image */}
+          <div className="md:col-span-6">
+            <Link href="/all-decorations" className="block overflow-hidden rounded-3xl border-4 border-white/80 bg-white shadow-2xl">
+              <img
+                src="/uploads/banners/hero_banner.png"
+                alt="YoursDreamDecoration Hero Banner"
+                className="block h-[300px] w-full object-cover object-center sm:h-[360px] md:h-[410px]"
+              />
+            </Link>
+          </div>
+        </div>
 
         {/* Wavy Bottom Divider */}
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 1200 120"
           preserveAspectRatio="none"
-          className="pointer-events-none relative z-10 -mt-6 block h-10 w-full fill-[#fdf8ff] md:h-14"
+          className="pointer-events-none relative z-10 -mt-2 block h-10 w-full fill-[#fdf8ff] md:h-14"
         >
           <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" />
         </svg>
