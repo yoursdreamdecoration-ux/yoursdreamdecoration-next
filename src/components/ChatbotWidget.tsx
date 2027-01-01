@@ -125,7 +125,9 @@ function ChatbotWidgetInner() {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
       }
-      const liveUrl = process.env.NEXT_PUBLIC_LIVE_TTS_URL;
+      const liveUrl =
+        process.env.NEXT_PUBLIC_LIVE_TTS_URL ||
+        "https://ydd-voice-server.onrender.com/speak";
       if (liveUrl) {
         const audio = new Audio(`${liveUrl}?text=${encodeURIComponent(text)}`);
         audioRef.current = audio;
