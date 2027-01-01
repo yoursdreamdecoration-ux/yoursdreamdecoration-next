@@ -314,6 +314,6 @@ export const SERVICES: ServiceItem[] = [...BASE_SERVICES, ...IMPORTED_SERVICES];
 export const SITE_INFO = {
   brandName: process.env.NEXT_PUBLIC_SITE_NAME || "YoursDreamDecoration",
   tagline: "Make Every Moment Magical",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999",
-  phone: process.env.NEXT_PUBLIC_PHONE_NUMBER || "+91-9999999999",
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919654861504",
+  phone: process.env.NEXT_PUBLIC_PHONE_NUMBER || "+91-9654861504",
 };

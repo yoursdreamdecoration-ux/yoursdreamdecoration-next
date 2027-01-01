@@ -1,0 +1,26 @@
+# YoursDreamDecoration
+
+> Make Every Moment Magical — Premium balloon & event decoration service across Delhi NCR (Delhi, Noida, Greater Noida, Gurgaon/Gurugram, Ghaziabad, Faridabad).
+
+## Contact & Booking
+- Phone / Call: +91-9654861504
+- WhatsApp: https://wa.me/919654861504
+- Website: https://yoursdreamdecoration-next.vercel.app
+- Rating: 4.9 / 5 (verified customer reviews)
+- Express Delivery: Same-day setup within 2–3 hours across Delhi NCR
+- Advance Policy: Nominal token advance (₹300–₹500) to confirm slot; remaining balance after setup
+- Reschedule Policy: Free rescheduling up to 24 hours before event slot
+- Offer Code: DREAM10 (10% OFF booking)
+
+## Main Categories
+- Couple's Special: Romantic Decoration, Proposal Decoration, Canopy Tent, Anniversary Decoration
+- Kid's Special: 1st Birthday, Naming Ceremony, Baby Shower, Kids Birthday, Theme Decoration, Balloon Entry Gate, Annaprashan
+- Adults Decorations: Adults Birthday, Car Boot Decoration, Bachelorette, Sequin Panel, Ring Setup
+- Wedding Decoration: Just Married, Haldi Decoration, Mehndi Decoration, Special Entry, Wedding Car Decor
+- Premium Setup: Luxury Premium Decor
+
+## Important Pages
+- Home: /
+- All Decorations: /all-decorations
+- About: /about
+- Contact: /contact
