@@ -195,9 +195,49 @@ export function buildSalesResponse(message: string): SalesResponse {
   if (signals.timeSlot) metaParts.push(`⏱ ${signals.timeSlot}`);
   if (signals.budgetMax) metaParts.push(`💰 Under ₹${signals.budgetMax.toLocaleString("en-IN")}`);
 
-  const baseReply = matched
-    ? matched.sample_response
-    : "Main aapke occasion, budget aur time slot ke hisaab se best setups dikha sakta hoon! Birthday, Anniversary, Baby Shower ya budget (e.g. under 2000) batayein.";
+const INTENT_SPOKEN_TEXT: Record<string, string> = {
+  INTENT_GREETING: "Namaste! Main YoursDreamDecoration se bol raha hoon. Batayiye, aaj hum aapke liye kaun sa decoration plan karein?",
+  INTENT_BIRTHDAY_DECOR: "Bahut badhiya! Birthday decoration hamare paas sabse pyare themes me available hai. Kiske liye plan kar rahe hain aur kis city me?",
+  INTENT_ANNIVERSARY_DECOR: "Happy Anniversary in advance! Hamare paas romantic cabana aur room decoration packages hain. Aap kaun sa sheher dekh rahe hain?",
+  INTENT_BABY_SHOWER: "Badhai ho! Baby shower aur welcome baby ke liye hamare paas bahut khubsurat pastel setups hain.",
+  INTENT_PROPOSAL_ROMANTIC: "Waah, romantic proposal! Hum Marry Me setup, candles aur rose petals ke saath shandaar surprise taiyaar karte hain.",
+  INTENT_SAME_DAY_URGENT: "Koi chinta nahi! Delhi NCR me hum 2 se 3 ghante ke andar same-day express setup karte hain.",
+  INTENT_PINCODE_CHECK: "Hamari service Delhi, Noida, Greater Noida, Gurgaon, Ghaziabad aur Faridabad me puri tarah available hai.",
+  INTENT_BUDGET_QUERY: "Hamare packages ₹1,000 se shuru hote hain. Aap apna budget batayiye, main best option dikha doonga.",
+  INTENT_OFFERS_DISCOUNT: "Acchi khabar! Booking par code DREAM10 use karein aur 10% discount paayein.",
+  INTENT_PRICING_ADVANCE: "Booking confirm karne ke liye sirf ₹300 se ₹500 token advance dena hota hai, baaki setup ke baad.",
+  INTENT_PACKAGE_INCLUSION: "Package me 100 se 200 premium balloons, arch ya backdrop, LED fairy lights aur decorator charge include hote hain.",
+  INTENT_CANCELLATION_REFUND: "Aap event se 24 ghante pehle tak bina kisi extra charge ke free reschedule kar sakte hain.",
+  INTENT_COMPLAINTS: "Are, mujhe afsos hai ki aapko pareshani hui. Aapki satisfaction hamare liye sabse zaroori hai, hamari team abhi aapse sampark karegi.",
+  INTENT_THEME_REQUESTS: "Theme party to sabse mazedaar hoti hai! Hamare paas Jungle Safari, Barbie, Superhero aur Space jaise 20+ trending themes hain.",
+  INTENT_MIDNIGHT: "Midnight surprise! Raat 12 baje ke liye hum chupchap aur time par perfect setup kar dete hain.",
+  INTENT_CORPORATE_EVENTS: "Corporate events, boss ka birthday, team celebration aur annual day ke liye hum shandaar office decoration karte hain.",
+  INTENT_TRACK_ORDER: "Apni booking track karne ke liye kripya apni Order ID share karein ya WhatsApp par sampark karein.",
+  INTENT_MULTI_ROOM: "Multi-room ya bade venue ke liye hum alag dedicated team bhejte hain taki pura setup ek saath taiyaar ho jaye.",
+  INTENT_NRI_REMOTE: "Agar aap videsh ya dusre sheher se plan kar rahe hain, to chinta na karein. Hum live photo share karke sab remotely handle karte hain.",
+  INTENT_GIFTS_ADDONS: "Setup ko aur khaas banane ke liye aap LED lights, rose petals, neon signs ya cake add kar sakte hain.",
+  INTENT_TERRACE_OUTDOOR: "Terrace, balcony ya garden me fairy lights aur candles ke saath outdoor setup bahut magical lagta hai.",
+  INTENT_TIME_SLOT: "Hamare paas morning, afternoon, evening aur midnight ke flexible time slots available hain.",
+  INTENT_BALLOON_QUALITY: "Hamare premium latex balloons ghar ke andar 12 se 24 ghante tak aasani se phoole rehte hain.",
+  INTENT_SURPRISE_IDEAS: "Surprise plan karne me mujhe bahut maza aata hai! Batayiye, kiske liye hai — partner, bachhe ya parents?",
+  INTENT_COMPETITOR: "YoursDreamDecoration me aapko milte hain verified decorators, transparent pricing aur free reschedule policy.",
+  INTENT_HOW_IT_WORKS: "Booking bahut aasaan hai! Apna pasandida design chunein, date aur time batayein, aur chhote token advance se slot confirm karein.",
+  INTENT_DECORATOR_ARRIVAL: "Event se 3 ghante pehle aapko decorator ka naam aur mobile number share kar diya jata hai.",
+  INTENT_CUSTOMIZATION_REQUEST: "Ji haan, bilkul! Aap bina kisi extra charge ke pastel, metallic, chrome ya matte balloon colors chun sakte hain.",
+  INTENT_PARTNERSHIP: "Hum hamesha Delhi NCR me talented decorators aur business partners ka swagat karte hain. WhatsApp par judein!",
+  INTENT_WEATHER: "Outdoor setup ke liye hum waterproof balloons aur mazboot anchoring use karte hain.",
+  INTENT_PHOTOS_PORTFOLIO: "Bilkul! Aap hamari website gallery me 250+ asli decoration photos dekh sakte hain.",
+  INTENT_RETURNING_CUSTOMER: "Wapas aane ke liye bahut shukriya! Hume khushi hai ki aapne fir se YoursDreamDecoration ko chuna.",
+  INTENT_REVIEWS: "Aapke pyaar aur support ke liye dil se shukriya! Aapka ek review hamare liye bahut maayne rakhta hai.",
+  INTENT_GOODBYE: "Aapse baat karke bahut accha laga! Jab bhi koi celebration plan karein, bas ek message kar dijiyega.",
+  INTENT_COMPLIMENTS_THANKS: "Aapka bahut swagat hai! Aapki khushiyon ko khaas banana hi hamara kaam hai.",
+  INTENT_FALLBACK: "Iske baare me hamari team aapko puri jaankari de degi. Kripya WhatsApp ya call par humse judein.",
+};
+
+const baseReply =
+  INTENT_SPOKEN_TEXT[bestKey] ??
+  matched?.sample_response ??
+  INTENT_SPOKEN_TEXT.INTENT_FALLBACK;
 
   const reply =
     metaParts.length > 0
