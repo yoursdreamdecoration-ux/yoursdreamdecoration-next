@@ -386,6 +386,16 @@ function ChatbotWidgetInner() {
                   }`}
                 >
                   {m.text}
+                  {m.role === "bot" && (
+                    <button
+                      type="button"
+                      onClick={() => playLiveVoice(m.text)}
+                      className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-700 hover:bg-violet-100"
+                      title="Play voice"
+                    >
+                      <Volume2 className="h-3 w-3" /> Play Voice
+                    </button>
+                  )}
                   {m.products && m.products.length > 0 && (
                     <div className="mt-2.5 space-y-2 border-t border-slate-100 pt-2">
                       {m.products.map((p) => (
