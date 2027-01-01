@@ -4,13 +4,23 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import Robot3D, { RobotFacing, RobotMood } from "./Robot3D";
-import chatbotMemory from "@/data/chatbot-memory.json";
-import phrasesData from "@/data/phrases.json";
+import {
+  buildSalesResponse,
+  buildWhatsAppLink,
+  logPendingDoubt,
+  saveEnquiry,
+  type SalesSignals,
+} from "@/lib/salesAssistant";
+import type { ServiceItem } from "@/lib/catalog";
 
 type ChatMessage = {
   id: number;
   role: "bot" | "user";
   text: string;
+  products?: ServiceItem[];
+  upsell?: string | null;
+  signals?: SalesSignals;
+  intentTitle?: string;
 };
 
 const QUICK_PROMPTS = [
@@ -317,8 +327,11 @@ function ChatbotWidgetInner() {
     setLastQuery(trimmed);
 
     const route = findRoute(trimmed);
-    const matched = scoreIntent(trimmed);
-    playIntentVoice(matched.key);
+    const sales = buildSalesResponse(trimmed);
+    playIntentVoice(sales.intentKey);
+    if (sales.intentKey === "INTENT_FALLBACK") {
+      logPendingDoubt(trimmed);
+    }
     const userMsg: ChatMessage = { id: Date.now(), role: "user", text: trimmed };
 
     if (route) {
@@ -365,7 +378,11 @@ function ChatbotWidgetInner() {
     const botMsg: ChatMessage = {
       id: Date.now() + 1,
       role: "bot",
-      text: matched.reply,
+      text: sales.reply,
+      products: sales.products,
+      upsell: sales.upsell,
+      signals: sales.signals,
+      intentTitle: sales.intentTitle,
     };
     setMessages((prev) => [...prev, userMsg, botMsg]);
     setInput("");
@@ -429,6 +446,60 @@ function ChatbotWidgetInner() {
                   }`}
                 >
                   {m.text}
+                  {m.products && m.products.length > 0 && (
+                    <div className="mt-2.5 space-y-2 border-t border-slate-100 pt-2">
+                      {m.products.map((p) => (
+                        <div
+                          key={p.slug}
+                          className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 p-1.5"
+                        >
+                          <img
+                            src={p.img}
+                            alt={p.title}
+                            className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[11px] font-bold text-slate-900">
+                              {p.title}
+                            </p>
+                            <p className="text-[11px] font-extrabold text-violet-600">
+                              ₹{p.price.toLocaleString("en-IN")}
+                            </p>
+                            <div className="mt-0.5 flex gap-2 text-[10px] font-bold">
+                              <a
+                                href={`/service/${p.slug}`}
+                                className="text-violet-700 hover:underline"
+                              >
+                                View
+                              </a>
+                              <a
+                                href={buildWhatsAppLink(
+                                  p.title,
+                                  m.signals ?? {
+                                    categorySlug: null,
+                                    subcategorySlug: null,
+                                    budgetMax: null,
+                                    timeSlot: null,
+                                    city: null,
+                                  }
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-emerald-600 hover:underline"
+                              >
+                                WhatsApp Book
+                              </a>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                      {m.upsell && (
+                        <p className="rounded-lg bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-800">
+                          {m.upsell}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
