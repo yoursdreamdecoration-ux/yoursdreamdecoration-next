@@ -1,0 +1,409 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Send, Sparkles, X } from "lucide-react";
+import Robot3D, { RobotFacing, RobotMood } from "./Robot3D";
+
+type ChatMessage = {
+  id: number;
+  role: "bot" | "user";
+  text: string;
+};
+
+const QUICK_PROMPTS = [
+  "Barbie disco theme",
+  "Anniversary decor",
+  "Kids birthday",
+  "All decorations",
+];
+
+function findRoute(message: string): { path: string; label: string } | null {
+  const lower = message.toLowerCase();
+  if (lower.includes("barbie")) {
+    return { path: "/service/barbie-disco-party-theme", label: "Barbie Disco Party Theme" };
+  }
+  if (lower.includes("blush") || lower.includes("arch")) {
+    return { path: "/service/blush-pink-gold-balloon-arch", label: "Blush Pink & Gold Balloon Arch" };
+  }
+  if (lower.includes("ring") || lower.includes("mr")) {
+    return { path: "/service/mr-mrs-balloon-ring-decor", label: "Mr & Mrs Balloon Ring Decor" };
+  }
+  if (lower.includes("bedroom") || lower.includes("rose gold")) {
+    return { path: "/service/romantic-rose-gold-bedroom-setup", label: "Romantic Rose Gold Bedroom Setup" };
+  }
+  if (lower.includes("all decoration") || lower.includes("all decor") || lower.includes("sab dikhao")) {
+    return { path: "/all-decorations", label: "All Decorations" };
+  }
+  if (lower.includes("anniversary") || lower.includes("romantic") || lower.includes("proposal") || lower.includes("couple")) {
+    return { path: "/decorations/couples-special", label: "Couple's Special" };
+  }
+  if (lower.includes("kid") || lower.includes("birthday") || lower.includes("bday") || lower.includes("baby")) {
+    return { path: "/decorations/kids-special", label: "Kid's Special" };
+  }
+  if (lower.includes("wedding") || lower.includes("haldi") || lower.includes("mehndi")) {
+    return { path: "/decorations/wedding-decoration", label: "Wedding Decoration" };
+  }
+  if (lower.includes("car boot") || lower.includes("bachelorette") || lower.includes("adult")) {
+    return { path: "/decorations/adults-decorations", label: "Adults Decorations" };
+  }
+  if (lower.includes("premium")) {
+    return { path: "/decorations/premium-setup", label: "Premium Setup" };
+  }
+  if (lower.includes("about")) {
+    return { path: "/about", label: "About Us" };
+  }
+  if (lower.includes("contact") || lower.includes("call")) {
+    return { path: "/contact", label: "Contact Us" };
+  }
+  return null;
+}
+
+function getBotReply(message: string): string {
+  const lower = message.toLowerCase();
+  if (lower.includes("hi") || lower.includes("hello") || lower.includes("namaste")) {
+    return "Hello! Main YoursDreamDecoration assistant hoon. Mujhse koi bhi category ya package puchho — main khud wahan chal kar open kar doongi!";
+  }
+  if (lower.includes("5000") || lower.includes("5k") || lower.includes("price") || lower.includes("budget") || lower.includes("kitne")) {
+    return "Hamare packages Under ₹1,800 (Economy), ₹1,800–₹3,500 (Popular), aur ₹3,500+ (Luxury) range mein available hain!";
+  }
+  if (lower.includes("delhi") || lower.includes("noida") || lower.includes("gurgaon") || lower.includes("ghaziabad") || lower.includes("faridabad") || lower.includes("pincode")) {
+    return "Haan! Hum Delhi, Noida, Greater Noida, Gurgaon (Gurugram), Ghaziabad aur Faridabad mein service dete hain.";
+  }
+  if (lower.includes("same-day") || lower.includes("same day") || lower.includes("urgent") || lower.includes("aaj")) {
+    return "Ji haan! Slot availability ke hisab se same-day aur express setup (2 hours / midnight surprise) available hai.";
+  }
+  if (lower.includes("advance") || lower.includes("payment") || lower.includes("cod") || lower.includes("token")) {
+    return "Booking confirm karne ke liye chhota token/advance amount UPI se pay karna hota hai, baaki setup ke baad.";
+  }
+  return "Thanks for asking! Mujhse 'Barbie disco theme', 'Anniversary decor', 'Kids birthday', ya 'All decorations' likh kar dekho — main khud wahan chal kar open kar doongi!";
+}
+
+function ChatbotWidgetInner() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [hovered, setHovered] = useState(false);
+  const [mood, setMood] = useState<RobotMood>("happy");
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const [facing, setFacing] = useState<RobotFacing>("left");
+  const [sitting, setSitting] = useState(false);
+  const [statusBubble, setStatusBubble] = useState<string | null>(null);
+  const [isPaused, setIsPaused] = useState(false);
+  const [lastQuery, setLastQuery] = useState<string>("");
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 1,
+      role: "bot",
+      text: "Hello! Main YoursDreamDecoration assistant hoon. Mujhse koi bhi category ya theme puchho — main khud chal kar usse open kar doongi!",
+    },
+  ]);
+
+  // Initialize bottom-right position on mount
+  useEffect(() => {
+    setPos({
+      left: Math.max(20, window.innerWidth - 150),
+      top: Math.max(80, window.innerHeight - 175),
+    });
+  }, []);
+
+  // Patrol 2 full rounds (left -> right -> left -> right) when idle, then rest at right corner!
+  useEffect(() => {
+    if (open || hovered || sitting || statusBubble) return;
+
+    let direction = -1;
+    let tripsCompleted = 0;
+    let active = false;
+    let walkInterval: ReturnType<typeof setInterval> | null = null;
+
+    const startPatrol = () => {
+      if (active) return;
+      active = true;
+      direction = -1;
+      tripsCompleted = 0;
+      setIsPaused(false);
+
+      walkInterval = setInterval(() => {
+        setPos((prev) => {
+          const homeLeft = Math.max(120, window.innerWidth - 150);
+          const minLeft = 90;
+          const currentLeft = prev ? prev.left : homeLeft;
+          let nextLeft = currentLeft + direction * 2.8;
+
+          if (nextLeft <= minLeft) {
+            nextLeft = minLeft;
+            direction = 1;
+          } else if (nextLeft >= homeLeft) {
+            nextLeft = homeLeft;
+            tripsCompleted += 1;
+            if (tripsCompleted >= 2) {
+              // Finished 2 rounds — stop & rest at right corner!
+              if (walkInterval) clearInterval(walkInterval);
+              walkInterval = null;
+              active = false;
+              setFacing("front");
+              setIsPaused(true);
+              return { left: homeLeft, top: Math.max(80, window.innerHeight - 175) };
+            }
+            direction = -1;
+          }
+          setFacing(direction === -1 ? "left" : "right");
+          return { left: nextLeft, top: Math.max(80, window.innerHeight - 175) };
+        });
+      }, 45);
+    };
+
+    const idleTimer = setTimeout(startPatrol, 6000);
+    return () => {
+      clearTimeout(idleTimer);
+      if (walkInterval) clearInterval(walkInterval);
+    };
+  }, [open, hovered, sitting, statusBubble]);
+
+  // Periodically pause at the bottom & ask a random page/search-aware question
+  useEffect(() => {
+    if (open || hovered || statusBubble) return;
+    const timer = setInterval(() => {
+      const pool = lastQuery
+        ? [
+            `"${lastQuery}" ke liye best options dikhaoon? ✨`,
+            `Same-day setup chahiye "${lastQuery}" ke liye? 😊`,
+          ]
+        : pathname.includes("kids-special")
+        ? [
+            "Kids birthday ke liye under ₹5,000 best dikhaoon? 🎉",
+            "Balloon arch ya theme backdrop — kya pasand hai? 🎈",
+          ]
+        : pathname.includes("couples-special")
+        ? [
+            "Romantic surprise plan kar rahe ho? Help karoon? 💖",
+            "Candlelight + rose petals add karna hai? ✨",
+          ]
+        : [
+            "Kisi bhi theme ke baare mein poochho, main open kar doongi! 😊",
+            "10% OFF code DREAM10 chahiye? 🎁",
+          ];
+      setIsPaused(true);
+      setStatusBubble(pool[Math.floor(Math.random() * pool.length)]);
+      setTimeout(() => {
+        setStatusBubble(null);
+        setIsPaused(false);
+      }, 4500);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [open, hovered, statusBubble, pathname, lastQuery]);
+
+  const sendMessage = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setLastQuery(trimmed);
+
+    const route = findRoute(trimmed);
+    const userMsg: ChatMessage = { id: Date.now(), role: "user", text: trimmed };
+
+    if (route) {
+      setMood("excited");
+      setSitting(false);
+      const botMsg: ChatMessage = {
+        id: Date.now() + 1,
+        role: "bot",
+        text: `Chalo! Main aapko "${route.label}" par le chalti hoon...`,
+      };
+      setMessages((prev) => [...prev, userMsg, botMsg]);
+      setInput("");
+
+      setTimeout(() => {
+        setOpen(false);
+        setStatusBubble(`Going to ${route.label}...`);
+        setPos({
+          left: Math.max(40, window.innerWidth * 0.45),
+          top: Math.max(120, window.innerHeight - 175),
+        });
+      }, 450);
+
+      setTimeout(() => {
+        router.push(route.path);
+        setTimeout(() => {
+          setStatusBubble(null);
+          setMood("happy");
+        }, 700);
+      }, 1450);
+      return;
+    }
+
+    const low = trimmed.toLowerCase();
+    if (low.includes("sad") || low.includes("cry") || low.includes("sorry")) {
+      setMood("sad");
+    } else if (low.includes("angry") || low.includes("frustrate") || low.includes("bad") || low.includes("bekar")) {
+      setMood("frustrated");
+    } else if (low.includes("yay") || low.includes("great") || low.includes("love") || low.includes("awesome")) {
+      setMood("excited");
+    } else {
+      setMood("happy");
+    }
+
+    const botMsg: ChatMessage = {
+      id: Date.now() + 1,
+      role: "bot",
+      text: getBotReply(trimmed),
+    };
+    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setInput("");
+  };
+
+  const stylePos = open
+    ? { right: "20px", bottom: "20px" }
+    : pos
+    ? { left: `${pos.left}px`, top: `${pos.top}px` }
+    : { right: "20px", bottom: "20px" };
+
+  return (
+    <div
+      className="fixed z-50"
+      style={stylePos}
+    >
+      {open ? (
+        <div className="flex h-[460px] w-[340px] flex-col overflow-hidden rounded-2xl border border-pink-100 bg-white shadow-2xl">
+          <div className="flex items-center justify-between bg-gradient-to-r from-violet-600 to-pink-500 px-4 py-3 text-white">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5" />
+              <div>
+                <p className="text-sm font-bold leading-tight">YoursDreamDecoration AI</p>
+                <p className="text-[11px] text-white/85">English • Hinglish • Hindi</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setOpen(false)}
+              className="rounded-full p-1 hover:bg-white/20"
+              aria-label="Close chat"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3">
+            {messages.map((m) => (
+              <div
+                key={m.id}
+                className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                    m.role === "user"
+                      ? "bg-violet-600 text-white"
+                      : "border border-slate-200 bg-white text-slate-800 shadow-sm"
+                  }`}
+                >
+                  {m.text}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="border-t border-slate-100 bg-white px-3 pt-2">
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {QUICK_PROMPTS.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => sendMessage(q)}
+                  className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-[11px] font-medium text-violet-700 hover:bg-violet-100"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendMessage(input);
+              }}
+              className="flex items-center gap-2 pb-3"
+            >
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask me to open any theme..."
+                className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-violet-500"
+              />
+              <button
+                type="submit"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-r from-violet-600 to-pink-500 text-white hover:opacity-95"
+                aria-label="Send message"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
+        </div>
+      ) : (
+        <div
+          className="group flex flex-col items-center"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+        >
+          {/* Mood Switcher Pills — visible cleanly on hover */}
+          <div className="mb-1 flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-[11px] opacity-0 shadow transition-opacity duration-200 group-hover:opacity-100 backdrop-blur-sm">
+            {(["happy", "excited", "sad", "frustrated"] as RobotMood[]).map((m) => (
+              <button
+                key={m}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMood(m);
+                }}
+                title={m}
+                className={`rounded-full px-1 transition ${
+                  mood === m ? "bg-violet-100 scale-110" : "opacity-60 hover:opacity-100"
+                }`}
+              >
+                {m === "happy" ? "😊" : m === "excited" ? "🤩" : m === "sad" ? "😢" : "😤"}
+              </button>
+            ))}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setSitting((s) => !s);
+              }}
+              title="Sit / Walk"
+              className={`rounded-full px-1 transition ${
+                sitting ? "bg-pink-100 scale-110" : "opacity-60 hover:opacity-100"
+              }`}
+            >
+              {sitting ? "🚶" : "🪑"}
+            </button>
+          </div>
+
+          <button
+            onClick={() => setOpen(true)}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            aria-label="Open AI Assistant"
+            className="group relative flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer"
+          >
+            {/* Status Bubble */}
+            <span className="whitespace-nowrap rounded-full bg-slate-900/90 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-md">
+              {statusBubble ?? "Ask AI"}
+            </span>
+
+            {/* Pure Transparent 3D Walking Robot (No Round Background!) */}
+            <Robot3D
+              mood={mood}
+              walking={!hovered && !isPaused && !sitting}
+              facing={hovered || isPaused || sitting ? "front" : facing}
+              sitting={sitting}
+            />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ChatbotWidget() {
+  return (
+    <Suspense fallback={null}>
+      <ChatbotWidgetInner />
+    </Suspense>
+  );
+}

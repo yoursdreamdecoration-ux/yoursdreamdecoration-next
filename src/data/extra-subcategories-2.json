@@ -1,0 +1,344 @@
+[
+  {
+    "id": 1062,
+    "title": "Red Rose Romance Decoration",
+    "category": "Couple's Special",
+    "subcategory": "Romantic Canopy Decoration",
+    "base_price": 4000,
+    "sale_price": 3000,
+    "image_url": "/uploads/services/imported/1062.jpg"
+  },
+  {
+    "id": 644,
+    "title": "Yellow & White Canopy Birthday Decor",
+    "category": "Couple's Special",
+    "subcategory": "Romantic Canopy Decoration",
+    "base_price": 4597,
+    "sale_price": 3599,
+    "image_url": "/uploads/services/imported/644.jpg"
+  },
+  {
+    "id": 647,
+    "title": "Romantic Love Canopy Decor",
+    "category": "Couple's Special",
+    "subcategory": "Romantic Canopy Decoration",
+    "base_price": 4597,
+    "sale_price": 3599,
+    "image_url": "/uploads/services/imported/647.jpg"
+  },
+  {
+    "id": 625,
+    "title": "Romantic Balloon & Lights Canopy",
+    "category": "Couple's Special",
+    "subcategory": "Romantic Canopy Decoration",
+    "base_price": 4599,
+    "sale_price": 3599,
+    "image_url": "/uploads/services/imported/625.jpg"
+  },
+  {
+    "id": 645,
+    "title": "Romantic Black Silver Birthday Bed Decor",
+    "category": "Couple's Special",
+    "subcategory": "Romantic Canopy Decoration",
+    "base_price": 4599,
+    "sale_price": 3599,
+    "image_url": "/uploads/services/imported/645.jpg"
+  },
+  {
+    "id": 646,
+    "title": "Romantic Birthday Tent Decor",
+    "category": "Couple's Special",
+    "subcategory": "Romantic Canopy Decoration",
+    "base_price": 4599,
+    "sale_price": 3599,
+    "image_url": "/uploads/services/imported/646.jpg"
+  },
+  {
+    "id": 924,
+    "title": "Romantic Cabana Canopy",
+    "category": "Couple's Special",
+    "subcategory": "Romantic Canopy Decoration",
+    "base_price": 24000,
+    "sale_price": 20000,
+    "image_url": "/uploads/services/imported/924.jpg"
+  },
+  {
+    "id": 1149,
+    "title": "Floral Ring Umbrella Setup",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 8000,
+    "sale_price": 5000,
+    "image_url": "/uploads/services/imported/1149.jpg"
+  },
+  {
+    "id": 1150,
+    "title": "Premium Floral Ring Umbrella Setup",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 10000,
+    "sale_price": 6000,
+    "image_url": "/uploads/services/imported/1150.jpg"
+  },
+  {
+    "id": 1116,
+    "title": "Yellow & White Haldi Bliss",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 15000,
+    "sale_price": 8000,
+    "image_url": "/uploads/services/imported/1116.jpg"
+  },
+  {
+    "id": 1151,
+    "title": "Yellow Flower Haldi Decor",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 20000,
+    "sale_price": 14000,
+    "image_url": "/uploads/services/imported/1151.jpg"
+  },
+  {
+    "id": 1103,
+    "title": "Golden Haldi Celebration",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 30000,
+    "sale_price": 15000,
+    "image_url": "/uploads/services/bedroom_decor.png"
+  },
+  {
+    "id": 1100,
+    "title": "Haldi Ceremony Bliss",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 20000,
+    "sale_price": 17000,
+    "image_url": "/uploads/services/imported/1100.jpg"
+  },
+  {
+    "id": 1101,
+    "title": "Royal Haldi Celebration",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 20000,
+    "sale_price": 17000,
+    "image_url": "/uploads/services/imported/1101.jpg"
+  },
+  {
+    "id": 1105,
+    "title": "Floral Haldi Elegance",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 25000,
+    "sale_price": 18000,
+    "image_url": "/uploads/services/imported/1105.jpg"
+  },
+  {
+    "id": 1112,
+    "title": "Sunshine Blossom Haldi Decor",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 25000,
+    "sale_price": 20000,
+    "image_url": "/uploads/services/imported/1112.jpg"
+  },
+  {
+    "id": 1102,
+    "title": "Marigold Haldi Dreams",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 30000,
+    "sale_price": 20000,
+    "image_url": "/uploads/services/imported/1102.jpg"
+  },
+  {
+    "id": 1104,
+    "title": "Haldi Vibes Decoration",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 30000,
+    "sale_price": 22000,
+    "image_url": "/uploads/services/imported/1104.jpg"
+  },
+  {
+    "id": 1106,
+    "title": "Yellow Paradise Haldi Decor",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 30000,
+    "sale_price": 25000,
+    "image_url": "/uploads/services/imported/1106.jpg"
+  },
+  {
+    "id": 1111,
+    "title": "Traditional Haldi Celebration",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 30000,
+    "sale_price": 25000,
+    "image_url": "/uploads/services/imported/1111.jpg"
+  },
+  {
+    "id": 1114,
+    "title": "Boho Haldi Celebration",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 30000,
+    "sale_price": 27000,
+    "image_url": "/uploads/services/imported/1114.jpg"
+  },
+  {
+    "id": 1113,
+    "title": "Royal Yellow Haldi Decoration",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 30000,
+    "sale_price": 28000,
+    "image_url": "/uploads/services/imported/1113.jpg"
+  },
+  {
+    "id": 1115,
+    "title": "Premium Haldi Ceremony Decor",
+    "category": "Wedding Decoration",
+    "subcategory": "Haldi Decoration",
+    "base_price": 35000,
+    "sale_price": 30000,
+    "image_url": "/uploads/services/imported/1115.jpg"
+  },
+  {
+    "id": 1124,
+    "title": "Royal Haldi & Mehndi Decor",
+    "category": "Wedding Decoration",
+    "subcategory": "Mehndi Decoration",
+    "base_price": 15000,
+    "sale_price": 12000,
+    "image_url": "/uploads/services/imported/1124.jpg"
+  },
+  {
+    "id": 1117,
+    "title": "Royal Mehndi Celebration",
+    "category": "Wedding Decoration",
+    "subcategory": "Mehndi Decoration",
+    "base_price": 20000,
+    "sale_price": 12000,
+    "image_url": "/uploads/services/imported/1117.jpg"
+  },
+  {
+    "id": 1120,
+    "title": "Yellow Blossom Mehndi Decor",
+    "category": "Wedding Decoration",
+    "subcategory": "Mehndi Decoration",
+    "base_price": 25000,
+    "sale_price": 20000,
+    "image_url": "/uploads/services/imported/1120.jpg"
+  },
+  {
+    "id": 1121,
+    "title": "Sunshine Mehndi Celebration",
+    "category": "Wedding Decoration",
+    "subcategory": "Mehndi Decoration",
+    "base_price": 25000,
+    "sale_price": 22000,
+    "image_url": "/uploads/services/imported/1121.jpg"
+  },
+  {
+    "id": 1119,
+    "title": "Floral Mehndi Elegance",
+    "category": "Wedding Decoration",
+    "subcategory": "Mehndi Decoration",
+    "base_price": 30000,
+    "sale_price": 23000,
+    "image_url": "/uploads/services/imported/1119.jpg"
+  },
+  {
+    "id": 1118,
+    "title": "Mehndi Magic Decoration",
+    "category": "Wedding Decoration",
+    "subcategory": "Mehndi Decoration",
+    "base_price": 30000,
+    "sale_price": 25000,
+    "image_url": "/uploads/services/imported/1118.jpg"
+  },
+  {
+    "id": 1122,
+    "title": "Traditional Mehndi Setup",
+    "category": "Wedding Decoration",
+    "subcategory": "Mehndi Decoration",
+    "base_price": 30000,
+    "sale_price": 25000,
+    "image_url": "/uploads/services/imported/1122.jpg"
+  },
+  {
+    "id": 911,
+    "title": "Luxury Black Gold Red Sequin Birthday Backdrop Setup",
+    "category": "Premium Setup",
+    "subcategory": "Premium Decor",
+    "base_price": 12000,
+    "sale_price": 9000,
+    "image_url": "/uploads/services/imported/911.jpg"
+  },
+  {
+    "id": 893,
+    "title": "Sage Green & Gold Luxe Balloon Arch Setup",
+    "category": "Premium Setup",
+    "subcategory": "Premium Decor",
+    "base_price": 15999,
+    "sale_price": 11500,
+    "image_url": "/uploads/services/imported/893.jpg"
+  },
+  {
+    "id": 950,
+    "title": "Black Gold Luxury New Year Backdrop",
+    "category": "Premium Setup",
+    "subcategory": "Premium Decor",
+    "base_price": 28000,
+    "sale_price": 24998,
+    "image_url": "/uploads/services/imported/950.jpg"
+  },
+  {
+    "id": 948,
+    "title": "Elegant Red Bow Birthday Setup",
+    "category": "Premium Setup",
+    "subcategory": "Premium Decor",
+    "base_price": 32000,
+    "sale_price": 27997,
+    "image_url": "/uploads/services/imported/948.jpg"
+  },
+  {
+    "id": 946,
+    "title": "Red Love Theme Balloon Backdrop",
+    "category": "Premium Setup",
+    "subcategory": "Premium Decor",
+    "base_price": 33000,
+    "sale_price": 28998,
+    "image_url": "/uploads/services/imported/946.jpg"
+  },
+  {
+    "id": 947,
+    "title": "Hollywood Star Theme Birthday Backdrop",
+    "category": "Premium Setup",
+    "subcategory": "Premium Decor",
+    "base_price": 34000,
+    "sale_price": 29999,
+    "image_url": "/uploads/services/imported/947.jpg"
+  },
+  {
+    "id": 949,
+    "title": "Luxury Red Rose 18th Birthday Setup",
+    "category": "Premium Setup",
+    "subcategory": "Premium Decor",
+    "base_price": 35000,
+    "sale_price": 30000,
+    "image_url": "/uploads/services/imported/949.jpg"
+  },
+  {
+    "id": 945,
+    "title": "Romantic Red Pink Heart Balloon with Sequin Wall",
+    "category": "Premium Setup",
+    "subcategory": "Premium Decor",
+    "base_price": 36000,
+    "sale_price": 32000,
+    "image_url": "/uploads/services/imported/945.jpg"
+  }
+]
