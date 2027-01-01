@@ -131,6 +131,32 @@ export function buildSalesResponse(message: string): SalesResponse {
     scores.set(key, (scores.get(key) ?? 0) + pts);
   };
 
+  // Fast-path exact greetings (since phrases.json only stores the first 100 phrases)
+  if (/^(hi+|hey+|hlo+|hello+|namaste|namaskar|good morning|good evening|good afternoon)\b/.test(lower)) {
+    addScore("INTENT_GREETING", 10);
+  }
+  if (lower.includes("thank") || lower.includes("shukriya") || lower.includes("dhanyawad")) {
+    addScore("INTENT_COMPLIMENTS_THANKS", 8);
+  }
+  if (/^(bye+|goodbye|ok bye|alvida)\b/.test(lower)) {
+    addScore("INTENT_GOODBYE", 8);
+  }
+  if (lower.includes("discount") || lower.includes("coupon") || lower.includes("offer") || lower.includes("dream10")) {
+    addScore("INTENT_OFFERS_DISCOUNT", 8);
+  }
+  if (lower.includes("advance") || lower.includes("token") || lower.includes("payment") || lower.includes("cod") || lower.includes("upi")) {
+    addScore("INTENT_PRICING_ADVANCE", 8);
+  }
+  if (lower.includes("cancel") || lower.includes("refund") || lower.includes("reschedule")) {
+    addScore("INTENT_CANCELLATION_REFUND", 8);
+  }
+  if (lower.includes("track") || lower.includes("order status") || lower.includes("booking id")) {
+    addScore("INTENT_TRACK_ORDER", 8);
+  }
+  if (lower.includes("balloon quality") || lower.includes("kitne din") || lower.includes("leak")) {
+    addScore("INTENT_BALLOON_QUALITY", 8);
+  }
+
   for (const row of phrasesData) {
     const it = TITLE_TO_INTENT.get(row.intent);
     if (!it) continue;
