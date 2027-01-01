@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Send, Sparkles, X } from "lucide-react";
+import { Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import Robot3D, { RobotFacing, RobotMood } from "./Robot3D";
 
 type ChatMessage = {
@@ -79,10 +79,67 @@ function getBotReply(message: string): string {
   return "Thanks for asking! Mujhse 'Barbie disco theme', 'Anniversary decor', 'Kids birthday', ya 'All decorations' likh kar dekho — main khud wahan chal kar open kar doongi!";
 }
 
+function matchIntentKey(message: string): string {
+  const l = message.toLowerCase();
+  if (l.includes("same day") || l.includes("same-day") || l.includes("urgent") || l.includes("aaj") || l.includes("emergency")) return "INTENT_SAME_DAY_URGENT";
+  if (l.includes("complaint") || l.includes("kharab") || l.includes("late") || l.includes("not happy") || l.includes("bad")) return "INTENT_COMPLAINTS";
+  if (l.includes("hi") || l.includes("hello") || l.includes("namaste") || l.includes("hey")) return "INTENT_GREETING";
+  if (l.includes("anniversary") || l.includes("saalgirah") || l.includes("cabana")) return "INTENT_ANNIVERSARY_DECOR";
+  if (l.includes("proposal") || l.includes("marry me") || l.includes("propose") || l.includes("romantic")) return "INTENT_PROPOSAL_ROMANTIC";
+  if (l.includes("baby shower") || l.includes("welcome baby") || l.includes("godh")) return "INTENT_BABY_SHOWER";
+  if (l.includes("birthday") || l.includes("bday") || l.includes("kid") || l.includes("janamdin")) return "INTENT_BIRTHDAY_DECOR";
+  if (l.includes("barbie") || l.includes("unicorn") || l.includes("jungle") || l.includes("spiderman") || l.includes("theme")) return "INTENT_THEME_REQUESTS";
+  if (l.includes("midnight") || l.includes("12am") || l.includes("raat")) return "INTENT_MIDNIGHT";
+  if (l.includes("corporate") || l.includes("office") || l.includes("boss")) return "INTENT_CORPORATE_EVENTS";
+  if (l.includes("track") || l.includes("order status") || l.includes("booking id")) return "INTENT_TRACK_ORDER";
+  if (l.includes("delhi") || l.includes("noida") || l.includes("gurgaon") || l.includes("ghaziabad") || l.includes("faridabad") || l.includes("pincode")) return "INTENT_PINCODE_CHECK";
+  if (l.includes("discount") || l.includes("coupon") || l.includes("offer") || l.includes("dream10")) return "INTENT_OFFERS_DISCOUNT";
+  if (l.includes("advance") || l.includes("token") || l.includes("payment") || l.includes("upi") || l.includes("cod")) return "INTENT_PRICING_ADVANCE";
+  if (l.includes("price") || l.includes("budget") || l.includes("cost") || l.includes("kitne") || l.includes("5000") || l.includes("5k")) return "INTENT_BUDGET_QUERY";
+  if (l.includes("inclu") || l.includes("package me") || l.includes("kya milega")) return "INTENT_PACKAGE_INCLUSION";
+  if (l.includes("cancel") || l.includes("refund") || l.includes("reschedule")) return "INTENT_CANCELLATION_REFUND";
+  if (l.includes("multi") || l.includes("banquet") || l.includes("full house")) return "INTENT_MULTI_ROOM";
+  if (l.includes("nri") || l.includes("abroad") || l.includes("remote")) return "INTENT_NRI_REMOTE";
+  if (l.includes("gift") || l.includes("cake") || l.includes("flower") || l.includes("add on")) return "INTENT_GIFTS_ADDONS";
+  if (l.includes("terrace") || l.includes("balcony") || l.includes("garden") || l.includes("outdoor")) return "INTENT_TERRACE_OUTDOOR";
+  if (l.includes("slot") || l.includes("time") || l.includes("timing") || l.includes("morning") || l.includes("evening")) return "INTENT_TIME_SLOT";
+  if (l.includes("quality") || l.includes("durable") || l.includes("fat")) return "INTENT_BALLOON_QUALITY";
+  if (l.includes("idea") || l.includes("suggest") || l.includes("surprise")) return "INTENT_SURPRISE_IDEAS";
+  if (l.includes("other company") || l.includes("why you") || l.includes("compare")) return "INTENT_COMPETITOR";
+  if (l.includes("how to book") || l.includes("how it works") || l.includes("process")) return "INTENT_HOW_IT_WORKS";
+  if (l.includes("decorator") || l.includes("arrival")) return "INTENT_DECORATOR_ARRIVAL";
+  if (l.includes("custom") || l.includes("color") || l.includes("colour")) return "INTENT_CUSTOMIZATION_REQUEST";
+  if (l.includes("partner") || l.includes("franchise") || l.includes("vendor")) return "INTENT_PARTNERSHIP";
+  if (l.includes("rain") || l.includes("weather") || l.includes("monsoon")) return "INTENT_WEATHER";
+  if (l.includes("photo") || l.includes("portfolio") || l.includes("pic")) return "INTENT_PHOTOS_PORTFOLIO";
+  if (l.includes("repeat") || l.includes("again") || l.includes("wapas")) return "INTENT_RETURNING_CUSTOMER";
+  if (l.includes("review") || l.includes("feedback")) return "INTENT_REVIEWS";
+  if (l.includes("bye") || l.includes("goodbye") || l.includes("alvida")) return "INTENT_GOODBYE";
+  if (l.includes("thank") || l.includes("shukriya") || l.includes("awesome")) return "INTENT_COMPLIMENTS_THANKS";
+  return "INTENT_FALLBACK";
+}
+
 function ChatbotWidgetInner() {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const playIntentVoice = (intentKey: string) => {
+    if (!voiceEnabled) return;
+    try {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      const audio = new Audio(`/audio/intents/${intentKey}.wav`);
+      audioRef.current = audio;
+      audio.play().catch(() => {});
+    } catch {
+      // Ignore autoplay errors
+    }
+  };
   const [input, setInput] = useState("");
   const [hovered, setHovered] = useState(false);
   const [mood, setMood] = useState<RobotMood>("happy");
@@ -200,6 +257,8 @@ function ChatbotWidgetInner() {
     setLastQuery(trimmed);
 
     const route = findRoute(trimmed);
+    const intentKey = matchIntentKey(trimmed);
+    playIntentVoice(intentKey);
     const userMsg: ChatMessage = { id: Date.now(), role: "user", text: trimmed };
 
     if (route) {
@@ -273,13 +332,27 @@ function ChatbotWidgetInner() {
                 <p className="text-[11px] text-white/85">English • Hinglish • Hindi</p>
               </div>
             </div>
-            <button
-              onClick={() => setOpen(false)}
-              className="rounded-full p-1 hover:bg-white/20"
-              aria-label="Close chat"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => {
+                  const next = !voiceEnabled;
+                  setVoiceEnabled(next);
+                  if (!next && audioRef.current) audioRef.current.pause();
+                }}
+                className="rounded-full p-1 hover:bg-white/20"
+                aria-label={voiceEnabled ? "Mute voice" : "Unmute voice"}
+                title={voiceEnabled ? "Voice On" : "Voice Muted"}
+              >
+                {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4 opacity-70" />}
+              </button>
+              <button
+                onClick={() => setOpen(false)}
+                className="rounded-full p-1 hover:bg-white/20"
+                aria-label="Close chat"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3">
