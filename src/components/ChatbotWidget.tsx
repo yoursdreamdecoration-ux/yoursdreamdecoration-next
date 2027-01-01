@@ -118,16 +118,27 @@ function ChatbotWidgetInner() {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const playIntentVoice = (intentKey: string) => {
+  const playLiveVoice = (text: string) => {
     if (!voiceEnabled) return;
     try {
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
       }
-      const audio = new Audio(`/audio/intents/${intentKey}.wav`);
-      audioRef.current = audio;
-      audio.play().catch(() => {});
+      const liveUrl = process.env.NEXT_PUBLIC_LIVE_TTS_URL;
+      if (liveUrl) {
+        const audio = new Audio(`${liveUrl}?text=${encodeURIComponent(text)}`);
+        audioRef.current = audio;
+        audio.play().catch(() => {});
+        return;
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "hi-IN";
+        utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
+      }
     } catch {
       // Ignore autoplay errors
     }
@@ -250,7 +261,7 @@ function ChatbotWidgetInner() {
 
     const route = findRoute(trimmed);
     const sales = buildSalesResponse(trimmed);
-    playIntentVoice(sales.intentKey);
+    playLiveVoice(sales.reply);
     if (sales.intentKey === "INTENT_FALLBACK") {
       logPendingDoubt(trimmed);
     }
@@ -336,7 +347,12 @@ function ChatbotWidgetInner() {
                 onClick={() => {
                   const next = !voiceEnabled;
                   setVoiceEnabled(next);
-                  if (!next && audioRef.current) audioRef.current.pause();
+                  if (!next) {
+                    if (audioRef.current) audioRef.current.pause();
+                    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+                      window.speechSynthesis.cancel();
+                    }
+                  }
                 }}
                 className="rounded-full p-1 hover:bg-white/20"
                 aria-label={voiceEnabled ? "Mute voice" : "Unmute voice"}
