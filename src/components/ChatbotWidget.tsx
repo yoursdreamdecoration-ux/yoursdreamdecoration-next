@@ -4,6 +4,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Send, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import Robot3D, { RobotFacing, RobotMood } from "./Robot3D";
+import chatbotMemory from "@/data/chatbot-memory.json";
+import phrasesData from "@/data/phrases.json";
 
 type ChatMessage = {
   id: number;
@@ -59,24 +61,82 @@ function findRoute(message: string): { path: string; label: string } | null {
   return null;
 }
 
-function getBotReply(message: string): string {
-  const lower = message.toLowerCase();
-  if (lower.includes("hi") || lower.includes("hello") || lower.includes("namaste")) {
-    return "Hello! Main YoursDreamDecoration assistant hoon. Mujhse koi bhi category ya package puchho — main khud wahan chal kar open kar doongi!";
+type MatchedIntent = {
+  key: string;
+  title: string;
+  reply: string;
+  score: number;
+};
+
+const TITLE_TO_INTENT = new Map(
+  chatbotMemory.core_intents.map((it) => [it.title, it])
+);
+
+const INTENT_KEY_SET = new Set(chatbotMemory.core_intents.map((it) => it.key));
+
+function scoreIntent(message: string): MatchedIntent {
+  const lower = message.trim().toLowerCase();
+  const tokens = lower.split(/[^a-z0-9\u0900-\u097f]+/).filter((t) => t.length >= 2);
+  const scores = new Map<string, number>();
+
+  const addScore = (key: string, pts: number) => {
+    if (!INTENT_KEY_SET.has(key)) return;
+    scores.set(key, (scores.get(key) ?? 0) + pts);
+  };
+
+  // 1. Weighted multilingual phrase scoring from phrases.json
+  for (const row of phrasesData) {
+    const it = TITLE_TO_INTENT.get(row.intent);
+    if (!it) continue;
+    const phrase = row.phrase.toLowerCase();
+    const w = Number(row.weight) || 1;
+    if (lower.includes(phrase)) {
+      addScore(it.key, w * 3.0);
+    } else {
+      const pWords = phrase.split(/\s+/).filter((t) => t.length >= 3);
+      for (const pw of pWords) {
+        if (tokens.includes(pw)) addScore(it.key, w * 0.9);
+      }
+    }
   }
-  if (lower.includes("5000") || lower.includes("5k") || lower.includes("price") || lower.includes("budget") || lower.includes("kitne")) {
-    return "Hamare packages Under ₹1,800 (Economy), ₹1,800–₹3,500 (Popular), aur ₹3,500+ (Luxury) range mein available hain!";
+
+  // 2. Title & keyword scoring across all 35 core intents
+  for (const it of chatbotMemory.core_intents) {
+    const titleWords = it.title.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3);
+    for (const tw of titleWords) {
+      if (lower.includes(tw)) addScore(it.key, 1.4);
+    }
+    if (scores.has(it.key)) {
+      addScore(it.key, (it.priority || 1) * 0.05);
+    }
   }
-  if (lower.includes("delhi") || lower.includes("noida") || lower.includes("gurgaon") || lower.includes("ghaziabad") || lower.includes("faridabad") || lower.includes("pincode")) {
-    return "Haan! Hum Delhi, Noida, Greater Noida, Gurgaon (Gurugram), Ghaziabad aur Faridabad mein service dete hain.";
+
+  let bestKey = "INTENT_FALLBACK";
+  let bestScore = 0;
+  for (const [k, s] of scores.entries()) {
+    if (s > bestScore) {
+      bestScore = s;
+      bestKey = k;
+    }
   }
-  if (lower.includes("same-day") || lower.includes("same day") || lower.includes("urgent") || lower.includes("aaj")) {
-    return "Ji haan! Slot availability ke hisab se same-day aur express setup (2 hours / midnight surprise) available hai.";
+
+  if (bestKey === "INTENT_FALLBACK") {
+    return {
+      key: "INTENT_FALLBACK",
+      title: "General Help",
+      reply:
+        "Thanks for asking! Mujhse birthday, anniversary, baby shower, price, same-day setup, ya 'Barbie disco theme' jaisa kuch bhi puchho — main best match dikha doonga.",
+      score: 0,
+    };
   }
-  if (lower.includes("advance") || lower.includes("payment") || lower.includes("cod") || lower.includes("token")) {
-    return "Booking confirm karne ke liye chhota token/advance amount UPI se pay karna hota hai, baaki setup ke baad.";
-  }
-  return "Thanks for asking! Mujhse 'Barbie disco theme', 'Anniversary decor', 'Kids birthday', ya 'All decorations' likh kar dekho — main khud wahan chal kar open kar doongi!";
+
+  const best = chatbotMemory.core_intents.find((i) => i.key === bestKey)!;
+  return {
+    key: best.key,
+    title: best.title,
+    reply: best.sample_response,
+    score: Math.round(bestScore * 100) / 100,
+  };
 }
 
 function matchIntentKey(message: string): string {
@@ -257,8 +317,8 @@ function ChatbotWidgetInner() {
     setLastQuery(trimmed);
 
     const route = findRoute(trimmed);
-    const intentKey = matchIntentKey(trimmed);
-    playIntentVoice(intentKey);
+    const matched = scoreIntent(trimmed);
+    playIntentVoice(matched.key);
     const userMsg: ChatMessage = { id: Date.now(), role: "user", text: trimmed };
 
     if (route) {
@@ -305,7 +365,7 @@ function ChatbotWidgetInner() {
     const botMsg: ChatMessage = {
       id: Date.now() + 1,
       role: "bot",
-      text: getBotReply(trimmed),
+      text: matched.reply,
     };
     setMessages((prev) => [...prev, userMsg, botMsg]);
     setInput("");
