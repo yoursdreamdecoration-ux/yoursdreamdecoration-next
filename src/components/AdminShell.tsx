@@ -7,6 +7,7 @@ import {
   FolderTree,
   LayoutDashboard,
   MessageSquare,
+  Mic,
   Package,
   Sparkles,
   ExternalLink,
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/enquiries", label: "Enquiries", icon: MessageSquare },
   { href: "/admin/chatbot", label: "AI Chatbot Memory", icon: Bot },
+  { href: "/admin/voice-studio", label: "Voice Studio", icon: Mic },
 ];
 
 export default function AdminShell({
