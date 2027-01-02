@@ -127,9 +127,7 @@ function ChatbotWidgetInner() {
         audioRef.current.currentTime = 0;
       }
       setVoiceStatus("loading");
-      const liveUrl =
-        process.env.NEXT_PUBLIC_LIVE_TTS_URL ||
-        "https://ydd-voice-server.onrender.com/speak";
+      const liveUrl = process.env.NEXT_PUBLIC_LIVE_TTS_URL || "/api/tts";
       const res = await fetch(`${liveUrl}?text=${encodeURIComponent(text)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const blob = await res.blob();
