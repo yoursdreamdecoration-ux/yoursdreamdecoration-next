@@ -117,18 +117,24 @@ function ChatbotWidgetInner() {
   const [open, setOpen] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [voiceStatus, setVoiceStatus] = useState<"idle" | "loading" | "playing" | "error">("idle");
+  const [isTyping, setIsTyping] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const playLiveVoice = async (text: string) => {
+  const playLiveVoice = async (text: string, intentKey?: string) => {
     if (!voiceEnabled) return;
     try {
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
       }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
       setVoiceStatus("loading");
       const liveUrl = process.env.NEXT_PUBLIC_LIVE_TTS_URL || "/api/tts";
-      const res = await fetch(`${liveUrl}?text=${encodeURIComponent(text)}`);
+      const qs = new URLSearchParams({ text });
+      if (intentKey) qs.set("intentKey", intentKey);
+      const res = await fetch(`${liveUrl}?${qs.toString()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -146,13 +152,6 @@ function ChatbotWidgetInner() {
       await audio.play();
     } catch {
       setVoiceStatus("error");
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "hi-IN";
-        utter.rate = 1.0;
-        window.speechSynthesis.speak(utter);
-      }
     }
   };
   const [input, setInput] = useState("");
@@ -273,39 +272,33 @@ function ChatbotWidgetInner() {
 
     const route = findRoute(trimmed);
     const sales = buildSalesResponse(trimmed);
-    playLiveVoice(sales.reply);
     if (sales.intentKey === "INTENT_FALLBACK") {
       logPendingDoubt(trimmed);
     }
     const userMsg: ChatMessage = { id: Date.now(), role: "user", text: trimmed };
+    setMessages((prev) => [...prev, userMsg]);
+    setInput("");
+    setIsTyping(true);
 
     if (route) {
       setMood("excited");
       setSitting(false);
-      const botMsg: ChatMessage = {
-        id: Date.now() + 1,
-        role: "bot",
-        text: `Chalo! Main aapko "${route.label}" par le chalti hoon...`,
-      };
-      setMessages((prev) => [...prev, userMsg, botMsg]);
-      setInput("");
-
       setTimeout(() => {
-        setOpen(false);
-        setStatusBubble(`Going to ${route.label}...`);
-        setPos({
-          left: Math.max(40, window.innerWidth * 0.45),
-          top: Math.max(120, window.innerHeight - 175),
-        });
-      }, 450);
-
-      setTimeout(() => {
+        setIsTyping(false);
+        const botMsg: ChatMessage = {
+          id: Date.now() + 1,
+          role: "bot",
+          text: sales.reply,
+          products: sales.products,
+          upsell: sales.upsell,
+          signals: sales.signals,
+          intentTitle: sales.intentTitle,
+        };
+        setMessages((prev) => [...prev, botMsg]);
+        playLiveVoice(sales.reply, sales.intentKey);
         router.push(route.path);
-        setTimeout(() => {
-          setStatusBubble(null);
-          setMood("happy");
-        }, 700);
-      }, 1450);
+        setTimeout(() => setMood("happy"), 700);
+      }, 550);
       return;
     }
 
@@ -320,17 +313,20 @@ function ChatbotWidgetInner() {
       setMood("happy");
     }
 
-    const botMsg: ChatMessage = {
-      id: Date.now() + 1,
-      role: "bot",
-      text: sales.reply,
-      products: sales.products,
-      upsell: sales.upsell,
-      signals: sales.signals,
-      intentTitle: sales.intentTitle,
-    };
-    setMessages((prev) => [...prev, userMsg, botMsg]);
-    setInput("");
+    setTimeout(() => {
+      setIsTyping(false);
+      const botMsg: ChatMessage = {
+        id: Date.now() + 1,
+        role: "bot",
+        text: sales.reply,
+        products: sales.products,
+        upsell: sales.upsell,
+        signals: sales.signals,
+        intentTitle: sales.intentTitle,
+      };
+      setMessages((prev) => [...prev, botMsg]);
+      playLiveVoice(sales.reply, sales.intentKey);
+    }, 550);
   };
 
   const stylePos = open
