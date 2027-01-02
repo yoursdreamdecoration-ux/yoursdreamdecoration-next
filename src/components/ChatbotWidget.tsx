@@ -116,24 +116,38 @@ function ChatbotWidgetInner() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceStatus, setVoiceStatus] = useState<"idle" | "loading" | "playing" | "error">("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const playLiveVoice = (text: string) => {
+  const playLiveVoice = async (text: string) => {
     if (!voiceEnabled) return;
     try {
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
       }
+      setVoiceStatus("loading");
       const liveUrl =
         process.env.NEXT_PUBLIC_LIVE_TTS_URL ||
         "https://ydd-voice-server.onrender.com/speak";
-      if (liveUrl) {
-        const audio = new Audio(`${liveUrl}?text=${encodeURIComponent(text)}`);
-        audioRef.current = audio;
-        audio.play().catch(() => {});
-        return;
-      }
+      const res = await fetch(`${liveUrl}?text=${encodeURIComponent(text)}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => {
+        setVoiceStatus("idle");
+        URL.revokeObjectURL(url);
+      };
+      audio.onerror = () => {
+        setVoiceStatus("error");
+        URL.revokeObjectURL(url);
+      };
+      setVoiceStatus("playing");
+      await audio.play();
+    } catch {
+      setVoiceStatus("error");
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
@@ -141,8 +155,6 @@ function ChatbotWidgetInner() {
         utter.rate = 1.0;
         window.speechSynthesis.speak(utter);
       }
-    } catch {
-      // Ignore autoplay errors
     }
   };
   const [input, setInput] = useState("");
@@ -393,7 +405,14 @@ function ChatbotWidgetInner() {
                       className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-bold text-violet-700 hover:bg-violet-100"
                       title="Play voice"
                     >
-                      <Volume2 className="h-3 w-3" /> Play Voice
+                      <Volume2 className="h-3 w-3" />{" "}
+                      {voiceStatus === "loading"
+                        ? "Loading voice..."
+                        : voiceStatus === "playing"
+                        ? "Playing..."
+                        : voiceStatus === "error"
+                        ? "Retry Voice"
+                        : "Play Voice"}
                     </button>
                   )}
                   {m.products && m.products.length > 0 && (
