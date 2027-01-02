@@ -35,7 +35,34 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Missing text" }, { status: 400 });
   }
 
-  // 1. Serve permanently saved intent WAV from disk if available (0 API calls!)
+  const sbUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ucmawwmxjezzkmvnztyp.supabase.co";
+  const sbKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_HxFVApTcAIC_g8hyN8KHdg_IpOjB--X";
+  const storageObjPath = intentKey ? `intents/${intentKey}.wav` : "";
+  const publicAudioUrl = storageObjPath
+    ? `${sbUrl}/storage/v1/object/public/ydd-voices/${storageObjPath}`
+    : "";
+
+  // 1a. Check Supabase Storage online (works on Vercel & localhost, 0 Gemini calls!)
+  if (publicAudioUrl) {
+    try {
+      const cachedRes = await fetch(publicAudioUrl);
+      if (cachedRes.ok) {
+        const buf = await cachedRes.arrayBuffer();
+        return new NextResponse(new Uint8Array(buf), {
+          status: 200,
+          headers: {
+            "Content-Type": "audio/wav",
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Voice-Cache": "SUPABASE-HIT",
+          },
+        });
+      }
+    } catch {
+      // Fall through to local/Gemini
+    }
+  }
+
+  // 1b. Serve permanently saved intent WAV from local disk if available (0 API calls!)
   const intentsDir = path.join(process.cwd(), "public", "audio", "intents");
   const savedPath = intentKey ? path.join(intentsDir, `${intentKey}.wav`) : "";
   if (savedPath && fs.existsSync(savedPath)) {
@@ -102,7 +129,25 @@ export async function GET(req: NextRequest) {
     const pcm = Buffer.from(audioPart.inlineData.data, "base64");
     const wav = pcm16ToWav(pcm, 24000, 1);
 
-    // 2. Permanently save WAV under public/audio/intents/<intentKey>.wav (local dev)
+    // 2a. Permanently upload WAV to Supabase Storage (works on Vercel & localhost!)
+    if (storageObjPath) {
+      try {
+        await fetch(`${sbUrl}/storage/v1/object/ydd-voices/${storageObjPath}`, {
+          method: "POST",
+          headers: {
+            apikey: sbKey,
+            Authorization: `Bearer ${sbKey}`,
+            "Content-Type": "audio/wav",
+            "x-upsert": "true",
+          },
+          body: new Uint8Array(wav),
+        });
+      } catch {
+        // Non-blocking
+      }
+    }
+
+    // 2b. Also save WAV locally under public/audio/intents/<intentKey>.wav (local dev)
     if (savedPath) {
       try {
         fs.mkdirSync(intentsDir, { recursive: true });
